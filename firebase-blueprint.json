@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile containing basic social details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique Firebase system User ID" },
+        "displayName": { "type": "string", "description": "The user's display name, maximum 100 characters" },
+        "photoURL": { "type": "string", "description": "The user's profile image URL" },
+        "email": { "type": "string", "description": "The private email address of the user" },
+        "status": { "type": "string", "enum": ["online", "offline"], "description": "The current online status of the user" },
+        "lastSeen": { "type": "string", "description": "The ISO format or ServerTimestamp for the user's last interaction" }
+      },
+      "required": ["uid", "displayName", "photoURL", "email", "status", "lastSeen"]
+    },
+    "channel": {
+      "title": "Channel/Server Room",
+      "description": "A public workspace room/channel that any user can join and speak in",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the channel" },
+        "name": { "type": "string", "description": "The visible name of the channel" },
+        "description": { "type": "string", "description": "The descriptive summary of the channel's topic" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "createdBy": { "type": "string", "description": "The User ID of the creator" }
+      },
+      "required": ["id", "name", "description", "createdAt", "createdBy"]
+    },
+    "channelMessage": {
+      "title": "Channel Message",
+      "description": "A message item inside a specific public channel",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique message ID" },
+        "userId": { "type": "string", "description": "Author UID" },
+        "userName": { "type": "string", "description": "Cached display name of the author" },
+        "userPhoto": { "type": "string", "description": "Cached photo URL of the author" },
+        "content": { "type": "string", "description": "Rich text visual content of the message" },
+        "createdAt": { "type": "string", "description": "Server Timestamp of the message" }
+      },
+      "required": ["id", "userId", "userName", "userPhoto", "content", "createdAt"]
+    },
+    "directChat": {
+      "title": "Direct Chat Room",
+      "description": "A 1-to-1 conversation workspace containing exactly two participants",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID composed of both sorted UIDs, e.g., 'uid1_uid2'" },
+        "participants": { "type": "array", "description": "Both participant UIDs" },
+        "updatedAt": { "type": "string", "description": "Update timestamp when a new message was received" },
+        "lastMessage": { "type": "string", "description": "The text content of the last sent message" }
+      },
+      "required": ["id", "participants", "updatedAt"]
+    },
+    "directMessage": {
+      "title": "Direct Message Item",
+      "description": "A message item exchanged in 1-to-1 direct conversations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique message ID" },
+        "senderId": { "type": "string", "description": "UID of the sender" },
+        "recipientId": { "type": "string", "description": "UID of the recipient" },
+        "content": { "type": "string", "description": "Text message body" },
+        "createdAt": { "type": "string", "description": "Server Timestamp of the direct message" }
+      },
+      "required": ["id", "senderId", "recipientId", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "user",
+      "description": "Isolated profiles of registered chat participants"
+    },
+    "channels/{channelId}": {
+      "schema": "channel",
+      "description": "List of available public discussion server rooms"
+    },
+    "channels/{channelId}/messages/{messageId}": {
+      "schema": "channelMessage",
+      "description": "Stream of chat messages inside a channel"
+    },
+    "direct_chats/{chatId}": {
+      "schema": "directChat",
+      "description": "Direct message rooms mapping participants"
+    },
+    "direct_chats/{chatId}/messages/{messageId}": {
+      "schema": "directMessage",
+      "description": "Direct message elements"
+    }
+  }
+}
